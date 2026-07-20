@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R6 Digital — Testing Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F4F7FB;--surface:#FFFFFF;--card:#FFFFFF;--border:#E1E8F0;--border-hi:#C4D2E0;
+  --input-bg:#F7FAFD;--text:#1B2A3D;--muted:#6B7E95;--accent:#00A88A;--accent-fg:#FFFFFF;
+  --font-head:'Plus Jakarta Sans',sans-serif;--font-body:'DM Sans',sans-serif;
+  --ch-seo:#00A88A;--ch-gads:#4285F4;--ch-meta:#A855F7;--ch-other:#F59E0B;
+  --shadow-sm:0 1px 2px rgba(27,42,61,.04),0 1px 3px rgba(27,42,61,.06);
+  --shadow-md:0 2px 8px rgba(27,42,61,.06),0 1px 3px rgba(27,42,61,.04);
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14px;line-height:1.5}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--border);background:var(--surface)}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.header-title{font-family:var(--font-head);font-size:15px;font-weight:700;letter-spacing:-.02em}
+.header-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.header-right{display:flex;align-items:center;gap:10px}
+.header-date{font-size:12px;color:var(--muted);background:var(--card);padding:5px 10px;border-radius:6px;border:1px solid var(--border)}
+.btn-settings{background:none;border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.btn-settings:hover{border-color:var(--border-hi);color:var(--text)}
+
+/* Member bar */
+.member-bar{background:#EDF2F8;border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.member-bar::-webkit-scrollbar{display:none}
+.member-tab{display:flex;align-items:center;gap:7px;padding:9px 14px;font-family:var(--font-head);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;user-select:none;white-space:nowrap}
+.member-tab:hover{color:var(--text)}
+.member-tab.active{color:var(--text);border-bottom-color:var(--text)}
+.member-avatar{width:22px;height:22px;border-radius:50%;background:var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;font-family:var(--font-head);transition:all .15s}
+.member-tab.active .member-avatar{background:var(--accent);color:var(--accent-fg)}
+.btn-add-member{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:none;border:1px dashed var(--border-hi);color:var(--muted);cursor:pointer;font-size:14px;margin-left:4px;transition:all .15s;flex-shrink:0}
+.btn-add-member:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Channel bar */
+.channel-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 28px;display:flex;gap:8px;flex-wrap:wrap}
+.channel-pill{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;font-family:var(--font-head);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;border:1px solid var(--border);background:none;color:var(--muted);user-select:none}
+.channel-pill .ch-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.channel-pill:hover{border-color:var(--border-hi);color:var(--text)}
+.channel-pill.active{color:#fff}
+
+/* Client bar */
+.client-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;display:flex;overflow-x:auto;scrollbar-width:none}
+.client-bar::-webkit-scrollbar{display:none}
+.client-tab{padding:10px 15px;font-family:var(--font-head);font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s;user-select:none}
+.client-tab:hover{color:var(--text)}
+.client-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.client-tab .badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;background:var(--accent);color:var(--accent-fg);border-radius:99px;font-size:9px;font-weight:800;margin-left:5px;vertical-align:middle}
+.client-tab .badge.empty{background:var(--border);color:var(--muted)}
+
+/* Content */
+.content{padding:22px 28px;max-width:1160px}
+
+/* Form */
+.form-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:22px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.form-header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+.form-header-left{display:flex;align-items:center;gap:8px}
+.form-header-title{font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--text)}
+.form-edit-badge{font-size:10px;font-weight:700;padding:2px 7px;background:rgba(0,196,160,0.12);color:var(--accent);border-radius:4px;font-family:var(--font-head)}
+.form-toggle{font-size:20px;color:var(--muted);transition:transform .2s;line-height:1}
+.form-toggle.open{transform:rotate(45deg)}
+.form-body{padding:18px 20px 20px;display:none}
+.form-body.open{display:block}
+
+.fg1{display:grid;grid-template-columns:90px 1fr 150px 190px;gap:11px;margin-bottom:11px}
+.fg2{display:grid;grid-template-columns:1fr 1fr 150px;gap:11px;margin-bottom:11px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 130px 130px;gap:11px;margin-bottom:11px}
+.fg4{display:grid;grid-template-columns:1fr 1fr 130px 130px 150px;gap:11px;margin-bottom:11px}
+
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:var(--font-head)}
+.field label span{font-weight:400;text-transform:none;letter-spacing:0;opacity:.7}
+.field input,.field select{background:var(--input-bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 10px;font-family:var(--font-body);font-size:13px;outline:none;transition:border-color .15s;width:100%}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field input::placeholder{color:var(--muted)}
+.field select{appearance:none;cursor:pointer}
+.field select option{background:#FFFFFF;color:var(--text)}
+
+/* Keyword builder */
+.kw-builder{margin-bottom:11px}
+.kw-builder-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:var(--font-head);margin-bottom:7px}
+.kw-entry-list{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.kw-entry{display:grid;grid-template-columns:1fr 100px 100px auto;gap:6px;align-items:center;background:var(--input-bg);border:1px solid var(--border);border-radius:7px;padding:6px 10px}
+.kw-entry input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:13px;padding:0;width:100%}
+.kw-entry input::placeholder{color:var(--muted)}
+.kw-entry .rank-in{background:var(--card);border:1px solid var(--border-hi);border-radius:5px;padding:4px 8px;color:var(--text);font-family:var(--font-body);font-size:12px;outline:none;transition:border-color .15s;width:100%;text-align:center}
+.kw-entry .rank-in:focus{border-color:var(--accent)}
+.kw-entry .rank-in::placeholder{color:var(--muted);font-size:11px}
+.kw-entry-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 2px;line-height:1;transition:color .15s}
+.kw-entry-remove:hover{color:#F87171}
+.btn-add-kw{display:flex;align-items:center;gap:6px;background:none;border:1px dashed var(--border-hi);color:var(--muted);border-radius:7px;padding:6px 12px;cursor:pointer;font-size:12px;font-family:var(--font-head);font-weight:600;transition:all .15s;width:100%}
+.btn-add-kw:hover{border-color:var(--accent);color:var(--accent)}
+
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.btn-cancel{background:none;border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:7px;cursor:pointer;font-size:13px;font-family:var(--font-head);font-weight:600;transition:all .15s}
+.btn-cancel:hover{border-color:var(--border-hi);color:var(--text)}
+.btn-submit{background:var(--accent);color:var(--accent-fg);border:none;padding:8px 20px;border-radius:7px;cursor:pointer;font-size:13px;font-family:var(--font-head);font-weight:700;transition:opacity .15s}
+.btn-submit:hover{opacity:.88}
+
+/* Summary */
+.summary-row{display:flex;gap:9px;margin-bottom:18px;flex-wrap:wrap}
+.summary-pill{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 13px;box-shadow:var(--shadow-sm)}
+.s-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.s-num{font-family:var(--font-head);font-size:17px;font-weight:700;color:var(--text)}
+.s-label{font-size:11px;color:var(--muted);font-family:var(--font-body)}
+
+/* Cards */
+.cards-list{display:flex;flex-direction:column;gap:11px}
+.test-card{background:var(--card);border:1px solid var(--border);border-left-width:3px;border-radius:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s;box-shadow:var(--shadow-sm)}
+.test-card:hover{border-color:var(--border-hi);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 18px 12px;gap:18px}
+.card-top-left{flex:1;min-width:0}
+.card-meta{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.card-date{font-size:11px;color:var(--muted);background:#EDF2F8;padding:2px 7px;border-radius:4px;font-family:var(--font-body)}
+.seo-chip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.03em;text-transform:uppercase;font-family:var(--font-head)}
+.chip-Cannibalisation{background:rgba(217,119,6,.14);color:#B45309}
+.chip-Content{background:rgba(37,99,235,.13);color:#1D4ED8}
+.chip-Interlinking{background:rgba(139,92,246,.14);color:#6D28D9}
+.chip-Technical{background:rgba(5,150,105,.14);color:#047857}
+.chip-OnPage{background:rgba(244,63,94,.13);color:#BE123C}
+.chip-OffPage{background:rgba(217,119,6,.14);color:#B45309}
+.chip-default{background:rgba(107,126,149,.16);color:#556378}
+.card-title{font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.01em;margin-bottom:2px}
+.card-goal{font-size:12px;color:var(--muted)}
+
+/* Rank / metric block */
+.rank-table{flex-shrink:0;min-width:260px}
+.rank-table table{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.rank-table th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-family:var(--font-head);background:var(--surface);padding:5px 10px;text-align:center}
+.rank-table th:first-child{text-align:left;border-right:1px solid var(--border)}
+.rank-table th.rc{border-right:1px solid var(--border)}
+.rank-table td{padding:6px 10px;font-size:13px;color:var(--text);font-family:var(--font-body);border-top:1px solid var(--border);vertical-align:middle}
+.rank-table td:first-child{border-right:1px solid var(--border)}
+.rank-table td.rcel{text-align:center;border-right:1px solid var(--border);color:var(--muted);font-size:12px}
+.rank-table td.rcel.has{color:var(--text);font-weight:500}
+.rank-table td.arrow-cel{text-align:center;padding:6px 4px;color:var(--muted);font-size:12px;border-right:1px solid var(--border)}
+
+/* Ads metric block */
+.metric-block{flex-shrink:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;min-width:200px}
+.metric-block-label{background:var(--surface);padding:5px 12px;border-bottom:1px solid var(--border);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-family:var(--font-head)}
+.metric-block-vals{display:flex}
+.metric-val-box{flex:1;padding:10px 14px;text-align:center}
+.metric-val-box+.metric-val-box{border-left:1px solid var(--border)}
+.metric-val-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:var(--font-head);margin-bottom:3px}
+.metric-val{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--text)}
+.metric-val.empty{color:var(--muted);font-size:18px;font-weight:400}
+
+/* Card body */
+.card-body{padding:0 18px 14px;display:flex;flex-direction:column;gap:9px}
+.meta-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ml{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:var(--font-head)}
+.mv{font-size:12px;color:var(--text);opacity:.75}
+.asana-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--accent);text-decoration:none;opacity:.85;transition:opacity .15s}
+.asana-link:hover{opacity:1}
+.result-row{display:flex;align-items:center;gap:7px}
+.result-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:var(--font-head);flex-shrink:0}
+.result-val{font-size:12px;color:var(--text);background:var(--input-bg);border:1px solid var(--border);padding:4px 9px;border-radius:5px;flex:1}
+
+/* Card footer */
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding:9px 18px;border-top:1px solid var(--border);background:var(--surface)}
+.status-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;font-family:var(--font-head);text-transform:uppercase;letter-spacing:.05em}
+.status-active{background:rgba(0,168,138,.14);color:#008068}
+.status-complete{background:rgba(90,168,40,.16);color:#4C8A1F}
+.status-pending{background:rgba(107,126,149,.16);color:var(--muted)}
+.status-overdue{background:rgba(220,38,38,.13);color:#DC2626}
+.card-actions{display:flex;gap:5px}
+.btn-icon{background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:4px 9px;cursor:pointer;font-size:11px;font-family:var(--font-head);font-weight:600;transition:all .15s}
+.btn-icon:hover{border-color:var(--border-hi);color:var(--text)}
+.btn-icon.delete:hover{border-color:rgba(248,113,133,.4);color:#F87171}
+
+/* Empty state */
+.empty-state{display:flex;flex-direction:column;align-items:center;padding:52px 32px;color:var(--muted);text-align:center;gap:8px}
+.empty-icon{opacity:.2;margin-bottom:4px}
+.empty-state strong{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--text);opacity:.4}
+.empty-state p{font-size:13px;max-width:260px;line-height:1.6}
+
+/* Settings overlay & panel */
+.settings-overlay{position:fixed;inset:0;background:rgba(27,42,61,.35);z-index:100;display:none}
+.settings-overlay.open{display:block}
+.settings-panel{position:fixed;top:0;right:0;bottom:0;width:320px;background:var(--surface);border-left:1px solid var(--border);z-index:101;overflow-y:auto;display:none;flex-direction:column;box-shadow:-4px 0 24px rgba(27,42,61,.12)}
+.settings-panel.open{display:flex}
+.settings-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+.settings-title{font-family:var(--font-head);font-size:14px;font-weight:700}
+.btn-close-settings{background:none;border:1px solid var(--border);color:var(--muted);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.btn-close-settings:hover{border-color:var(--border-hi);color:var(--text)}
+.settings-body{padding:20px;flex:1}
+.settings-section{margin-bottom:28px}
+.settings-section-title{font-family:var(--font-head);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px}
+.settings-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.settings-item{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:7px;padding:8px 12px}
+.settings-item-name{font-size:13px;font-family:var(--font-body)}
+.btn-remove-item{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px;transition:color .15s}
+.btn-remove-item:hover{color:#F87171}
+.settings-add-row{display:flex;gap:7px}
+.settings-add-input{flex:1;background:var(--input-bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 10px;font-family:var(--font-body);font-size:13px;outline:none;transition:border-color .15s}
+.settings-add-input:focus{border-color:var(--accent)}
+.settings-add-input::placeholder{color:var(--muted)}
+.btn-settings-add{background:var(--accent);color:var(--accent-fg);border:none;padding:7px 14px;border-radius:7px;cursor:pointer;font-size:12px;font-family:var(--font-head);font-weight:700;transition:opacity .15s;white-space:nowrap}
+.btn-settings-add:hover{opacity:.88}
+.settings-divider{border:none;border-top:1px solid var(--border);margin:0 0 24px}
+.btn-danger{background:rgba(248,113,133,.1);border:1px solid rgba(248,113,133,.25);color:#F87171;padding:8px 16px;border-radius:7px;cursor:pointer;font-size:12px;font-family:var(--font-head);font-weight:600;transition:all .15s;width:100%}
+.btn-danger:hover{background:rgba(248,113,133,.18)}
+
+@media(max-width:800px){
+  .fg1,.fg2,.fg3,.fg4{grid-template-columns:1fr 1fr}
+  .card-top{flex-direction:column}
+  .rank-table,.metric-block{min-width:unset;width:100%}
+  .kw-entry{grid-template-columns:1fr 80px 80px auto}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo">
+      <svg width="17" height="17" viewBox="0 0 17 17" fill="none">
+        <path d="M2 12.5l4-4 2.5 2.5 6.5-8" stroke="#080E1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">Testing Dashboard</div>
+      <div class="header-sub">R6 Digital</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-date" id="todayDate"></div>
+    <button class="btn-settings" id="btnSettings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<div class="member-bar" id="memberBar"></div>
+<div class="channel-bar" id="channelBar"></div>
+<div class="client-bar" id="clientBar"></div>
+<div class="content" id="appContent"></div>
+
+<div class="settings-overlay" id="settingsOverlay"></div>
+<div class="settings-panel" id="settingsPanel"></div>
+
+<script>
+(function(){
+
+// ── Config ────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'r6_dash_v2';
+
+const CHANNELS = [
+  { id:'SEO',        label:'SEO',         color:'#00A88A' },
+  { id:'Google Ads', label:'Google Ads',  color:'#4285F4' },
+  { id:'Meta',       label:'Meta Ads',    color:'#A855F7' },
+  { id:'Other',      label:'Other',       color:'#F59E0B' }
+];
+
+const SEO_FIELDS = ['','Cannibalisation','Content','Interlinking / Ranking','Technical','On-Page','Off-Page / Link Building'];
+const SEO_MEASURES = ['Keywords','Sessions','Engagement Rate','Time on Page','Conversions','Conv. Rate','Bounce Rate','Impressions','Clicks','CTR','Custom'];
+const GADS_METRICS = ['','ROAS','CPC','CTR','Conv. Rate','Cost/Conv.','Conversions','Clicks','Impressions','Quality Score','Custom'];
+const META_METRICS = ['','ROAS','CPM','CPC','CTR','Cost/Result','Conv. Rate','Thumb Stop Rate','Hook Rate','Frequency','Reach','Impressions','Custom'];
+
+const DEFAULT_CLIENTS = ['Aurora Property','BORRO','Great Heavy Driving School','KeepSafe Storage','The Antique Guild','JANUS','Magic Bins'];
+const DEFAULT_MEMBERS = ['James'];
+
+// ── State ─────────────────────────────────────────────────────────────────
+let db = { members:[], clients:[], tests:[] };
+let activeMember  = '';
+let activeChannel = 'SEO';
+let activeClient  = '';
+let editingId     = null;
+let formKws       = []; // [{kw,startRank,endRank}]
+
+// ── Persist ───────────────────────────────────────────────────────────────
+function loadDb(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null; }catch{ return null; }
+}
+function saveDb(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+
+const stored = loadDb();
+if(stored && stored.members){
+  db = stored;
+} else {
+  db.members = [...DEFAULT_MEMBERS];
+  db.clients = [...DEFAULT_CLIENTS];
+  // Seed SEO tests
+  db.tests = [
+    { id:'s1', member:'James', channel:'SEO', client:'Aurora Property',
+      date:'1-Jul', what:'Removing duplicate suburb pages', goal:'Higher ranks',
+      field:'Cannibalisation',
+      keywords:[{kw:'property manager clayfield',startRank:'100th',endRank:''},{kw:'property manager newstead',startRank:'22nd',endRank:''}],
+      campaign:'', adset:'', metric:'', customMetric:'', before:'', after:'',
+      platform:'', metricName:'',
+      taskUrl:'', taskLabel:'Aurora Property | SEO | Deactivate Irrelevant PM Pages',
+      deadline:'2026-07-14', result:'' },
+    { id:'s3', member:'James', channel:'SEO', client:'KeepSafe Storage',
+      date:'1-Jul', what:'Removing vehicle wording from car storage pages', goal:'No competition',
+      field:'Cannibalisation',
+      keywords:[{kw:'vehicle storage',startRank:'',endRank:''},{kw:'car storage',startRank:'',endRank:''}],
+      campaign:'', adset:'', metric:'', customMetric:'', before:'', after:'',
+      platform:'', metricName:'',
+      taskUrl:'', taskLabel:'KeepSafe Storage | Consolidate Vehicle & Car Pages',
+      deadline:'2026-07-22', result:'' },
+    { id:'s4', member:'James', channel:'SEO', client:'The Antique Guild',
+      date:'2-Jul', what:'Changing internal link anchor text', goal:'Higher ranks',
+      field:'Interlinking / Ranking',
+      keywords:[{kw:"jewellery kw's",startRank:'AVG 43rd',endRank:''}],
+      campaign:'', adset:'', metric:'', customMetric:'', before:'', after:'',
+      platform:'', metricName:'',
+      taskUrl:'', taskLabel:'The Antique Guild | Change Interlinking',
+      deadline:'2026-07-23', result:'' },
+    { id:'s5', member:'James', channel:'SEO', client:'JANUS',
+      date:'8-Jul', what:'Content changes on pages', goal:'Higher ranks',
+      field:'Content',
+      keywords:[{kw:'self storage construction',startRank:'8th',endRank:''},{kw:'self storage fitout',startRank:'5th',endRank:''}],
+      campaign:'', adset:'', metric:'', customMetric:'', before:'', after:'',
+      platform:'', metricName:'',
+      taskUrl:'', taskLabel:'Janus | Change Language On Pages',
+      deadline:'2026-07-22', result:'' },
+    { id:'s6', member:'James', channel:'SEO', client:'JANUS',
+      date:'16-Jul', what:'Storage design page optimisation', goal:'More engaged sessions',
+      field:'Content', measureBy:'Sessions',
+      keywords:[],
+      campaign:'', adset:'', metric:'', customMetric:'', before:'320 / mo', after:'',
+      platform:'', metricName:'',
+      taskUrl:'', taskLabel:'Janus | Improve Design Page',
+      deadline:'2026-08-06', result:'' }
+  ];
+  saveDb();
+}
+
+activeMember  = db.members[0] || '';
+activeClient  = db.clients[0] || '';
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function uid(){ return '_'+Math.random().toString(36).slice(2,9); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function initials(name){
+  return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+}
+
+function chColor(id){
+  const ch = CHANNELS.find(c=>c.id===id);
+  return ch ? ch.color : '#526880';
+}
+
+function chipKey(field){
+  if(!field) return 'default';
+  if(field.startsWith('Cannib'))    return 'Cannibalisation';
+  if(field.startsWith('Content'))   return 'Content';
+  if(field.startsWith('Interlink')) return 'Interlinking';
+  if(field.startsWith('Technical')) return 'Technical';
+  if(field.startsWith('On-Page'))   return 'OnPage';
+  if(field.startsWith('Off-Page'))  return 'OffPage';
+  return 'default';
+}
+
+function getStatus(t){
+  if(t.result && t.result.trim()) return 'complete';
+  // Strict deadline: overdue if past the deadline with no result logged
+  if(t.deadline){
+    const today = new Date(); today.setHours(0,0,0,0);
+    const dl = new Date(t.deadline + 'T00:00:00');
+    if(!isNaN(dl) && dl < today) return 'overdue';
+  }
+  if(t.channel === 'SEO' && (t.measureBy || 'Keywords') === 'Keywords'){
+    const hasEnd = (t.keywords||[]).some(k=>k.endRank && k.endRank.trim());
+    if(hasEnd) return 'complete';
+    const hasStart = (t.keywords||[]).some(k=>k.startRank && k.startRank.trim());
+    return hasStart ? 'active' : 'pending';
+  } else {
+    if(t.after && t.after.trim()) return 'complete';
+    if(t.before && t.before.trim()) return 'active';
+    return 'pending';
+  }
+}
+const statusLabel = { active:'Active', complete:'Complete', pending:'Pending', overdue:'Overdue' };
+
+function getTests(){
+  return db.tests.filter(t =>
+    t.member === activeMember &&
+    t.channel === activeChannel &&
+    t.client  === activeClient
+  );
+}
+
+// ── Date ──────────────────────────────────────────────────────────────────
+document.getElementById('todayDate').textContent =
+  new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+
+// ── Render all ─────────────────────────────────────────────────────────────
+function renderAll(){
+  renderMemberBar();
+  renderChannelBar();
+  renderClientBar();
+  renderPanel();
+}
+
+// ── Member bar ─────────────────────────────────────────────────────────────
+function renderMemberBar(){
+  const bar = document.getElementById('memberBar');
+  bar.innerHTML = db.members.map(m => `
+    <div class="member-tab${m===activeMember?' active':''}" data-member="${esc(m)}">
+      <div class="member-avatar">${esc(initials(m))}</div>
+      ${esc(m)}
+    </div>`).join('') +
+    `<button class="btn-add-member" id="btnAddMember" title="Add team member">+</button>`;
+
+  bar.querySelectorAll('.member-tab').forEach(el => {
+    el.addEventListener('click', ()=>{
+      activeMember = el.dataset.member;
+      editingId = null; formKws = [];
+      renderAll();
+    });
+  });
+  document.getElementById('btnAddMember').addEventListener('click', openSettings);
+}
+
+// ── Channel bar ────────────────────────────────────────────────────────────
+function renderChannelBar(){
+  const bar = document.getElementById('channelBar');
+  bar.innerHTML = CHANNELS.map(ch => {
+    const isActive = ch.id === activeChannel;
+    const style = isActive
+      ? `background:${ch.color}22;border-color:${ch.color};color:${ch.color}`
+      : '';
+    return `<div class="channel-pill${isActive?' active':''}" data-ch="${esc(ch.id)}" style="${style}">
+      <div class="ch-dot" style="background:${ch.color}"></div>
+      ${esc(ch.label)}
+    </div>`;
+  }).join('');
+
+  bar.querySelectorAll('.channel-pill').forEach(el => {
+    el.addEventListener('click', ()=>{
+      activeChannel = el.dataset.ch;
+      editingId = null; formKws = [];
+      renderChannelBar();
+      renderClientBar();
+      renderPanel();
+    });
+  });
+}
+
+// ── Client bar ─────────────────────────────────────────────────────────────
+function renderClientBar(){
+  const bar = document.getElementById('clientBar');
+  bar.innerHTML = db.clients.map(c => {
+    const count = db.tests.filter(t=>t.member===activeMember&&t.channel===activeChannel&&t.client===c).length;
+    return `<div class="client-tab${c===activeClient?' active':''}" data-client="${esc(c)}">
+      ${esc(c)}<span class="badge${count===0?' empty':''}">${count}</span>
+    </div>`;
+  }).join('');
+
+  bar.querySelectorAll('.client-tab').forEach(el => {
+    el.addEventListener('click', ()=>{
+      activeClient = el.dataset.client;
+      editingId = null; formKws = [];
+      renderClientBar();
+      renderPanel();
+    });
+  });
+}
+
+// ── Panel ──────────────────────────────────────────────────────────────────
+function renderPanel(){
+  const tests = getTests();
+  const active   = tests.filter(t=>getStatus(t)==='active').length;
+  const complete = tests.filter(t=>getStatus(t)==='complete').length;
+  const pending  = tests.filter(t=>getStatus(t)==='pending').length;
+  const overdue  = tests.filter(t=>getStatus(t)==='overdue').length;
+
+  const summary = tests.length > 0 ? `
+    <div class="summary-row">
+      <div class="summary-pill"><div><div class="s-num">${tests.length}</div><div class="s-label">Tests</div></div></div>
+      ${active>0?`<div class="summary-pill"><div class="s-dot" style="background:#00A88A"></div><div><div class="s-num">${active}</div><div class="s-label">Active</div></div></div>`:''}
+      ${complete>0?`<div class="summary-pill"><div class="s-dot" style="background:#7BC947"></div><div><div class="s-num">${complete}</div><div class="s-label">Complete</div></div></div>`:''}
+      ${pending>0?`<div class="summary-pill"><div class="s-dot" style="background:#526880"></div><div><div class="s-num">${pending}</div><div class="s-label">Pending</div></div></div>`:''}
+      ${overdue>0?`<div class="summary-pill"><div class="s-dot" style="background:#DC2626"></div><div><div class="s-num">${overdue}</div><div class="s-label">Overdue</div></div></div>`:''}
+    </div>` : '';
+
+  const editTest = editingId ? db.tests.find(t=>t.id===editingId) : null;
+  if(editTest && formKws.length===0 && editTest.channel==='SEO'){
+    formKws = JSON.parse(JSON.stringify(editTest.keywords||[]));
+  }
+
+  const cards = tests.length === 0
+    ? `<div class="empty-state">
+        <svg class="empty-icon" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>
+        </svg>
+        <strong>No tests yet</strong>
+        <p>Use the form above to log your first ${esc(activeChannel)} experiment for ${esc(activeClient)}.</p>
+       </div>`
+    : `<div class="cards-list">${tests.map(buildCard).join('')}</div>`;
+
+  document.getElementById('appContent').innerHTML =
+    buildForm(editTest) + summary + cards;
+
+  bindPanel();
+}
+
+// ── Form ───────────────────────────────────────────────────────────────────
+function buildForm(prefill){
+  const p = prefill || {};
+  const isOpen = !!prefill;
+  const ch = activeChannel;
+
+  let inner = '';
+  if(ch === 'SEO'){
+    const fieldOpts = SEO_FIELDS.map(f=>`<option value="${esc(f)}" ${p.field===f?'selected':''}>${f||'— SEO Field —'}</option>`).join('');
+    const measureBy = p.measureBy || 'Keywords';
+    const measureOpts = SEO_MEASURES.map(m=>`<option value="${esc(m)}" ${measureBy===m?'selected':''}>${m}</option>`).join('');
+    const kwRows = formKws.map((k,i)=>`
+      <div class="kw-entry" data-kwi="${i}">
+        <input class="kw-text" data-kwi="${i}" placeholder="Keyword" value="${esc(k.kw||'')}">
+        <input class="rank-in kw-start" data-kwi="${i}" placeholder="Start rank" value="${esc(k.startRank||'')}">
+        <input class="rank-in kw-end"   data-kwi="${i}" placeholder="End rank"   value="${esc(k.endRank||'')}">
+        <button class="kw-entry-remove" data-kwi="${i}" type="button">×</button>
+      </div>`).join('');
+
+    const showKw = measureBy === 'Keywords';
+    const kwBlock = `
+      <div class="kw-builder" id="seoKwBlock" style="display:${showKw?'block':'none'}">
+        <div class="kw-builder-label">Keywords — Start &amp; End Rank</div>
+        <div class="kw-entry-list" id="kwEntryList">${kwRows}</div>
+        <button class="btn-add-kw" id="btnAddKw" type="button">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v9M1 5.5h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Add keyword
+        </button>
+      </div>`;
+
+    const metricBlock = `
+      <div class="fg3" id="seoMetricBlock" style="display:${showKw?'none':'grid'}">
+        <div class="field" id="seoCustomWrap" style="display:${measureBy==='Custom'?'flex':'none'}">
+          <label>Custom Metric Name</label><input id="fCustomMetric" placeholder="e.g. Scroll Depth" value="${esc(p.customMetric||'')}">
+        </div>
+        <div class="field"></div>
+        <div class="field"><label>Before</label><input id="fBefore" placeholder="e.g. 1,240" value="${esc(p.before||'')}"></div>
+        <div class="field"><label>After</label><input id="fAfter" placeholder="e.g. 1,880" value="${esc(p.after||'')}"></div>
+      </div>`;
+
+    inner = `
+      <div class="fg1">
+        <div class="field"><label>Date</label><input id="fDate" placeholder="1-Jul" value="${esc(p.date||'')}"></div>
+        <div class="field"><label>What's Being Tested</label><input id="fWhat" placeholder="e.g. Removing duplicate pages" value="${esc(p.what||'')}"></div>
+        <div class="field"><label>Goal</label><input id="fGoal" placeholder="e.g. Higher ranks" value="${esc(p.goal||'')}"></div>
+        <div class="field"><label>SEO Field</label><select id="fField">${fieldOpts}</select></div>
+      </div>
+      <div class="fg2">
+        <div class="field"><label>Asana URL</label><input id="fTaskUrl" type="url" placeholder="https://app.asana.com/..." value="${esc(p.taskUrl||'')}"></div>
+        <div class="field"><label>Task Label <span>— display name</span></label><input id="fTaskLabel" placeholder="e.g. Client | Task Name" value="${esc(p.taskLabel||'')}"></div>
+        <div class="field"><label>Deadline <span>— results due</span></label><input id="fDeadline" type="date" value="${esc(p.deadline||'')}"></div>
+      </div>
+      <div class="field" style="margin-bottom:11px">
+        <label>Measure By</label>
+        <select id="fMeasureBy" onchange="toggleSeoMeasure()">${measureOpts}</select>
+      </div>
+      ${kwBlock}
+      ${metricBlock}`;
+
+  } else if(ch === 'Google Ads'){
+    const metOpts = GADS_METRICS.map(m=>`<option value="${esc(m)}" ${p.metric===m?'selected':''}>${m||'— Metric —'}</option>`).join('');
+    inner = `
+      <div class="fg1">
+        <div class="field"><label>Date</label><input id="fDate" placeholder="1-Jul" value="${esc(p.date||'')}"></div>
+        <div class="field"><label>What's Being Tested</label><input id="fWhat" placeholder="e.g. Broad match vs exact match" value="${esc(p.what||'')}"></div>
+        <div class="field"><label>Goal</label><input id="fGoal" placeholder="e.g. Lower CPA" value="${esc(p.goal||'')}"></div>
+        <div class="field"><label>Campaign</label><input id="fCampaign" placeholder="Campaign name" value="${esc(p.campaign||'')}"></div>
+      </div>
+      <div class="fg3">
+        <div class="field"><label>Metric</label><select id="fMetric" onchange="toggleCustomMetric()">${metOpts}</select></div>
+        <div class="field" id="customMetricWrap" style="display:${p.metric==='Custom'?'flex':'none'}">
+          <label>Custom Metric Name</label><input id="fCustomMetric" placeholder="e.g. CPV" value="${esc(p.customMetric||'')}">
+        </div>
+        <div class="field"><label>Before</label><input id="fBefore" placeholder="e.g. 2.4x" value="${esc(p.before||'')}"></div>
+        <div class="field"><label>After</label><input id="fAfter" placeholder="e.g. 3.1x" value="${esc(p.after||'')}"></div>
+      </div>
+      <div class="fg2">
+        <div class="field"><label>Asana URL</label><input id="fTaskUrl" type="url" placeholder="https://app.asana.com/..." value="${esc(p.taskUrl||'')}"></div>
+        <div class="field"><label>Task Label <span>— display name</span></label><input id="fTaskLabel" placeholder="e.g. Client | Task Name" value="${esc(p.taskLabel||'')}"></div>
+        <div class="field"><label>Deadline <span>— results due</span></label><input id="fDeadline" type="date" value="${esc(p.deadline||'')}"></div>
+      </div>`;
+
+  } else if(ch === 'Meta'){
+    const metOpts = META_METRICS.map(m=>`<option value="${esc(m)}" ${p.metric===m?'selected':''}>${m||'— Metric —'}</option>`).join('');
+    inner = `
+      <div class="fg1">
+        <div class="field"><label>Date</label><input id="fDate" placeholder="1-Jul" value="${esc(p.date||'')}"></div>
+        <div class="field"><label>What's Being Tested</label><input id="fWhat" placeholder="e.g. Creative A vs Creative B" value="${esc(p.what||'')}"></div>
+        <div class="field"><label>Goal</label><input id="fGoal" placeholder="e.g. Higher ROAS" value="${esc(p.goal||'')}"></div>
+        <div class="field"><label>Campaign</label><input id="fCampaign" placeholder="Campaign name" value="${esc(p.campaign||'')}"></div>
+      </div>
+      <div class="fg4">
+        <div class="field"><label>Ad Set</label><input id="fAdset" placeholder="Ad set name" value="${esc(p.adset||'')}"></div>
+        <div class="field"><label>Metric</label><select id="fMetric" onchange="toggleCustomMetric()">${metOpts}</select></div>
+        <div class="field" id="customMetricWrap" style="display:${p.metric==='Custom'?'flex':'none'}">
+          <label>Custom Metric</label><input id="fCustomMetric" placeholder="e.g. CPV" value="${esc(p.customMetric||'')}">
+        </div>
+        <div class="field"><label>Before</label><input id="fBefore" placeholder="e.g. £12 CPM" value="${esc(p.before||'')}"></div>
+        <div class="field"><label>After</label><input id="fAfter" placeholder="e.g. £8 CPM" value="${esc(p.after||'')}"></div>
+      </div>
+      <div class="fg2">
+        <div class="field"><label>Asana URL</label><input id="fTaskUrl" type="url" placeholder="https://app.asana.com/..." value="${esc(p.taskUrl||'')}"></div>
+        <div class="field"><label>Task Label <span>— display name</span></label><input id="fTaskLabel" placeholder="e.g. Client | Task Name" value="${esc(p.taskLabel||'')}"></div>
+        <div class="field"><label>Deadline <span>— results due</span></label><input id="fDeadline" type="date" value="${esc(p.deadline||'')}"></div>
+      </div>`;
+
+  } else { // Other
+    inner = `
+      <div class="fg1">
+        <div class="field"><label>Date</label><input id="fDate" placeholder="1-Jul" value="${esc(p.date||'')}"></div>
+        <div class="field"><label>What's Being Tested</label><input id="fWhat" placeholder="e.g. New ad copy" value="${esc(p.what||'')}"></div>
+        <div class="field"><label>Goal</label><input id="fGoal" placeholder="e.g. More leads" value="${esc(p.goal||'')}"></div>
+        <div class="field"><label>Platform</label><input id="fPlatform" placeholder="e.g. TikTok, LinkedIn" value="${esc(p.platform||'')}"></div>
+      </div>
+      <div class="fg3">
+        <div class="field"><label>Metric Name</label><input id="fMetricName" placeholder="e.g. CTR" value="${esc(p.metricName||'')}"></div>
+        <div class="field"></div>
+        <div class="field"><label>Before</label><input id="fBefore" placeholder="e.g. 1.2%" value="${esc(p.before||'')}"></div>
+        <div class="field"><label>After</label><input id="fAfter" placeholder="e.g. 2.4%" value="${esc(p.after||'')}"></div>
+      </div>
+      <div class="fg2">
+        <div class="field"><label>Asana URL</label><input id="fTaskUrl" type="url" placeholder="https://app.asana.com/..." value="${esc(p.taskUrl||'')}"></div>
+        <div class="field"><label>Task Label <span>— display name</span></label><input id="fTaskLabel" placeholder="e.g. Client | Task Name" value="${esc(p.taskLabel||'')}"></div>
+        <div class="field"><label>Deadline <span>— results due</span></label><input id="fDeadline" type="date" value="${esc(p.deadline||'')}"></div>
+      </div>`;
+  }
+
+  return `
+  <div class="form-wrap" id="formWrap">
+    <div class="form-header" id="formHeader">
+      <div class="form-header-left">
+        <span class="form-header-title">${prefill?'✎ Edit Test':'+ Add New Test'}</span>
+        ${prefill?'<span class="form-edit-badge">Editing</span>':''}
+      </div>
+      <span class="form-toggle${isOpen?' open':''}" id="formToggle">+</span>
+    </div>
+    <div class="form-body${isOpen?' open':''}" id="formBody">
+      ${inner}
+      <div class="field" style="margin-bottom:14px">
+        <label>Result / Notes</label>
+        <input id="fResult" placeholder="e.g. ROAS improved from 2.4x to 3.1x after switching to broad match" value="${esc(p.result||'')}">
+      </div>
+      <div class="form-actions">
+        ${prefill?'<button class="btn-cancel" id="btnCancel">Cancel</button>':''}
+        <button class="btn-submit" id="btnSubmit">${prefill?'Save Changes':'Add Test →'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// exposed for onchange
+window.toggleCustomMetric = function(){
+  const sel = document.getElementById('fMetric');
+  const wrap = document.getElementById('customMetricWrap');
+  if(sel && wrap) wrap.style.display = sel.value === 'Custom' ? 'flex' : 'none';
+};
+
+window.toggleSeoMeasure = function(){
+  const sel = document.getElementById('fMeasureBy');
+  if(!sel) return;
+  const isKw = sel.value === 'Keywords';
+  const kwBlock = document.getElementById('seoKwBlock');
+  const metricBlock = document.getElementById('seoMetricBlock');
+  const customWrap = document.getElementById('seoCustomWrap');
+  if(kwBlock) kwBlock.style.display = isKw ? 'block' : 'none';
+  if(metricBlock) metricBlock.style.display = isKw ? 'none' : 'grid';
+  if(customWrap) customWrap.style.display = sel.value === 'Custom' ? 'flex' : 'none';
+};
+
+// ── Card ───────────────────────────────────────────────────────────────────
+function buildCard(t){
+  const status = getStatus(t);
+  const col = chColor(t.channel);
+  const chip = t.field ? `<span class="seo-chip chip-${chipKey(t.field)}">${esc(t.field)}</span>` : '';
+
+  // Right block
+  let rightBlock = '';
+  if(t.channel === 'SEO' && (t.measureBy || 'Keywords') === 'Keywords'){
+    const kws = t.keywords || [];
+    if(kws.length > 0){
+      const rows = kws.map(k=>`
+        <tr>
+          <td>${esc(k.kw)}</td>
+          <td class="rcel${k.startRank?' has':''}">${k.startRank?esc(k.startRank):'—'}</td>
+          <td class="arrow-cel">→</td>
+          <td class="rcel${k.endRank?' has':''}">${k.endRank?esc(k.endRank):'—'}</td>
+        </tr>`).join('');
+      rightBlock = `
+        <div class="rank-table">
+          <table>
+            <thead><tr><th>Keyword</th><th class="rc">Start</th><th class="rc"></th><th>End</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+  } else if(t.channel === 'SEO'){
+    // SEO measured by a metric (Sessions, Engagement Rate, etc.)
+    const metricLabel = t.measureBy === 'Custom' ? (t.customMetric || 'Custom') : (t.measureBy || '');
+    if(metricLabel || t.before || t.after){
+      rightBlock = `
+        <div class="metric-block">
+          ${metricLabel?`<div class="metric-block-label">${esc(metricLabel)}</div>`:''}
+          <div class="metric-block-vals">
+            <div class="metric-val-box">
+              <div class="metric-val-label">Before</div>
+              <div class="metric-val${!t.before?' empty':''}">${t.before?esc(t.before):'—'}</div>
+            </div>
+            <div class="metric-val-box">
+              <div class="metric-val-label">After</div>
+              <div class="metric-val${!t.after?' empty':''}">${t.after?esc(t.after):'—'}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+  } else {
+    const metricLabel = t.metric === 'Custom' ? (t.customMetric || 'Custom') : (t.metric || t.metricName || '');
+    if(metricLabel || t.before || t.after){
+      rightBlock = `
+        <div class="metric-block">
+          ${metricLabel?`<div class="metric-block-label">${esc(metricLabel)}</div>`:''}
+          <div class="metric-block-vals">
+            <div class="metric-val-box">
+              <div class="metric-val-label">Before</div>
+              <div class="metric-val${!t.before?' empty':''}">${t.before?esc(t.before):'—'}</div>
+            </div>
+            <div class="metric-val-box">
+              <div class="metric-val-label">After</div>
+              <div class="metric-val${!t.after?' empty':''}">${t.after?esc(t.after):'—'}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+  }
+
+  // Meta info
+  const metaItems = [];
+  if(t.campaign) metaItems.push(`<div class="meta-item"><span class="ml">Campaign</span><span class="mv">${esc(t.campaign)}</span></div>`);
+  if(t.adset)    metaItems.push(`<div class="meta-item"><span class="ml">Ad Set</span><span class="mv">${esc(t.adset)}</span></div>`);
+  if(t.platform) metaItems.push(`<div class="meta-item"><span class="ml">Platform</span><span class="mv">${esc(t.platform)}</span></div>`);
+  if(t.taskUrl && t.taskLabel){
+    metaItems.push(`<div class="meta-item"><span class="ml">Task</span>
+      <a class="asana-link" href="${esc(t.taskUrl)}" target="_blank" rel="noopener">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 9L9 1M9 1H4M9 1v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        ${esc(t.taskLabel)}</a></div>`);
+  } else if(t.taskLabel){
+    metaItems.push(`<div class="meta-item"><span class="ml">Task</span><span class="mv">${esc(t.taskLabel)}</span></div>`);
+  }
+  if(t.deadline){
+    const dlDate = new Date(t.deadline+'T00:00:00');
+    const dlStr = isNaN(dlDate) ? esc(t.deadline) : dlDate.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+    const isOverdue = status === 'overdue';
+    metaItems.push(`<div class="meta-item"><span class="ml">Deadline</span><span class="mv" style="${isOverdue?'color:#DC2626;opacity:1;font-weight:600':''}">${dlStr}${isOverdue?' · overdue':''}</span></div>`);
+  }
+
+  const metaHtml  = metaItems.length ? `<div class="meta-row">${metaItems.join('')}</div>` : '';
+  const resultHtml = t.result ? `<div class="result-row"><span class="result-label">Result</span><span class="result-val">${esc(t.result)}</span></div>` : '';
+  const hasBody = metaHtml || resultHtml;
+
+  return `
+  <div class="test-card" data-id="${t.id}" style="border-left-color:${col}">
+    <div class="card-top">
+      <div class="card-top-left">
+        <div class="card-meta">
+          ${t.date?`<span class="card-date">${esc(t.date)}</span>`:''}
+          ${chip}
+        </div>
+        <div class="card-title">${esc(t.what)}</div>
+        ${t.goal?`<div class="card-goal">Goal: ${esc(t.goal)}</div>`:''}
+      </div>
+      ${rightBlock}
+    </div>
+    ${hasBody?`<div class="card-body">${metaHtml}${resultHtml}</div>`:''}
+    <div class="card-footer">
+      <span class="status-badge status-${status}">${statusLabel[status]}</span>
+      <div class="card-actions">
+        <button class="btn-icon edit-btn" data-id="${t.id}">✎ Edit</button>
+        <button class="btn-icon delete delete-btn" data-id="${t.id}">✕ Delete</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Bind panel ─────────────────────────────────────────────────────────────
+function bindPanel(){
+  // Form toggle
+  const fHeader = document.getElementById('formHeader');
+  const fBody   = document.getElementById('formBody');
+  const fToggle = document.getElementById('formToggle');
+  if(fHeader) fHeader.addEventListener('click', ()=>{
+    const open = fBody.classList.toggle('open');
+    fToggle.classList.toggle('open', open);
+  });
+
+  // Cancel
+  const cancelBtn = document.getElementById('btnCancel');
+  if(cancelBtn) cancelBtn.addEventListener('click', e=>{
+    e.stopPropagation(); editingId=null; formKws=[];
+    renderPanel();
+  });
+
+  // SEO keyword rows
+  const btnAddKw = document.getElementById('btnAddKw');
+  if(btnAddKw) btnAddKw.addEventListener('click', e=>{
+    e.stopPropagation();
+    formKws.push({kw:'',startRank:'',endRank:''});
+    rebuildKwList();
+  });
+  bindKwRows();
+
+  // Submit
+  const submitBtn = document.getElementById('btnSubmit');
+  if(submitBtn) submitBtn.addEventListener('click', e=>{
+    e.stopPropagation();
+    const what = (document.getElementById('fWhat')||{}).value||'';
+    if(!what.trim()){
+      const el = document.getElementById('fWhat');
+      if(el){ el.focus(); el.style.borderColor='#F87171'; setTimeout(()=>el.style.borderColor='',1500); }
+      return;
+    }
+
+    // Collect SEO kw data from DOM
+    let keywords = [];
+    if(activeChannel === 'SEO'){
+      const list = document.getElementById('kwEntryList');
+      if(list){
+        keywords = Array.from(list.querySelectorAll('.kw-entry')).map(row=>({
+          kw: (row.querySelector('.kw-text').value||'').trim(),
+          startRank: (row.querySelector('.kw-start').value||'').trim(),
+          endRank: (row.querySelector('.kw-end').value||'').trim()
+        })).filter(k=>k.kw);
+      }
+    }
+
+    const g = id => (document.getElementById(id)||{}).value||'';
+
+    const measureBy = g('fMeasureBy') || 'Keywords';
+
+    const test = {
+      id: editingId || uid(),
+      member: activeMember,
+      channel: activeChannel,
+      client: activeClient,
+      date: g('fDate').trim(),
+      what: what.trim(),
+      goal: g('fGoal').trim(),
+      // SEO
+      field: g('fField'),
+      measureBy,
+      keywords,
+      // Ads / SEO-metric
+      campaign: g('fCampaign').trim(),
+      adset: g('fAdset').trim(),
+      metric: g('fMetric'),
+      customMetric: g('fCustomMetric').trim(),
+      before: g('fBefore').trim(),
+      after: g('fAfter').trim(),
+      // Other
+      platform: g('fPlatform').trim(),
+      metricName: g('fMetricName').trim(),
+      // Common
+      taskUrl: g('fTaskUrl').trim(),
+      taskLabel: g('fTaskLabel').trim(),
+      deadline: g('fDeadline').trim(),
+      result: g('fResult').trim()
+    };
+
+    if(editingId){
+      const idx = db.tests.findIndex(t=>t.id===editingId);
+      if(idx!==-1) db.tests[idx] = test;
+      editingId = null;
+    } else {
+      db.tests.push(test);
+    }
+    formKws = [];
+    saveDb(); renderAll();
+  });
+
+  // Edit / Delete
+  document.querySelectorAll('.edit-btn').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      editingId = btn.dataset.id;
+      const et = db.tests.find(t=>t.id===editingId);
+      formKws = et && et.channel==='SEO' ? JSON.parse(JSON.stringify(et.keywords||[])) : [];
+      renderPanel();
+      setTimeout(()=>{
+        const fw = document.getElementById('formWrap');
+        if(fw) fw.scrollIntoView({behavior:'smooth',block:'start'});
+        const fb = document.getElementById('formBody');
+        const ft = document.getElementById('formToggle');
+        if(fb) fb.classList.add('open');
+        if(ft) ft.classList.add('open');
+      }, 50);
+    });
+  });
+
+  document.querySelectorAll('.delete-btn').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      const t = db.tests.find(x=>x.id===id);
+      if(t && confirm(`Delete "${t.what}"?`)){
+        db.tests = db.tests.filter(x=>x.id!==id);
+        if(editingId===id){ editingId=null; formKws=[]; }
+        saveDb(); renderAll();
+      }
+    });
+  });
+}
+
+function rebuildKwList(){
+  const list = document.getElementById('kwEntryList');
+  if(!list) return;
+  list.innerHTML = formKws.map((k,i)=>`
+    <div class="kw-entry" data-kwi="${i}">
+      <input class="kw-text"  data-kwi="${i}" placeholder="Keyword"    value="${esc(k.kw||'')}">
+      <input class="rank-in kw-start" data-kwi="${i}" placeholder="Start rank" value="${esc(k.startRank||'')}">
+      <input class="rank-in kw-end"   data-kwi="${i}" placeholder="End rank"   value="${esc(k.endRank||'')}">
+      <button class="kw-entry-remove" data-kwi="${i}" type="button">×</button>
+    </div>`).join('');
+  bindKwRows();
+}
+
+function bindKwRows(){
+  const list = document.getElementById('kwEntryList');
+  if(!list) return;
+  list.querySelectorAll('.kw-text').forEach(inp=>{
+    inp.addEventListener('input',()=>{ const i=+inp.dataset.kwi; if(formKws[i]) formKws[i].kw=inp.value; });
+  });
+  list.querySelectorAll('.kw-start').forEach(inp=>{
+    inp.addEventListener('input',()=>{ const i=+inp.dataset.kwi; if(formKws[i]) formKws[i].startRank=inp.value; });
+  });
+  list.querySelectorAll('.kw-end').forEach(inp=>{
+    inp.addEventListener('input',()=>{ const i=+inp.dataset.kwi; if(formKws[i]) formKws[i].endRank=inp.value; });
+  });
+  list.querySelectorAll('.kw-entry-remove').forEach(btn=>{
+    btn.addEventListener('click', e=>{ e.stopPropagation(); formKws.splice(+btn.dataset.kwi,1); rebuildKwList(); });
+  });
+}
+
+// ── Settings ───────────────────────────────────────────────────────────────
+function openSettings(){
+  renderSettings();
+  document.getElementById('settingsOverlay').classList.add('open');
+  document.getElementById('settingsPanel').classList.add('open');
+}
+function closeSettings(){
+  document.getElementById('settingsOverlay').classList.remove('open');
+  document.getElementById('settingsPanel').classList.remove('open');
+}
+
+document.getElementById('btnSettings').addEventListener('click', openSettings);
+document.getElementById('settingsOverlay').addEventListener('click', closeSettings);
+
+function renderSettings(){
+  const panel = document.getElementById('settingsPanel');
+  panel.innerHTML = `
+    <div class="settings-header">
+      <div class="settings-title">Settings</div>
+      <button class="btn-close-settings" id="btnCloseSettings">×</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-section">
+        <div class="settings-section-title">Team Members</div>
+        <div class="settings-list" id="memberList">
+          ${db.members.map((m,i)=>`
+            <div class="settings-item">
+              <span class="settings-item-name">${esc(m)}</span>
+              <button class="btn-remove-item" data-type="member" data-i="${i}" title="Remove">×</button>
+            </div>`).join('')}
+        </div>
+        <div class="settings-add-row">
+          <input class="settings-add-input" id="newMemberInput" placeholder="Member name">
+          <button class="btn-settings-add" id="btnAddMemberConfirm">Add</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Clients</div>
+        <div class="settings-list" id="clientList">
+          ${db.clients.map((c,i)=>`
+            <div class="settings-item">
+              <span class="settings-item-name">${esc(c)}</span>
+              <button class="btn-remove-item" data-type="client" data-i="${i}" title="Remove">×</button>
+            </div>`).join('')}
+        </div>
+        <div class="settings-add-row">
+          <input class="settings-add-input" id="newClientInput" placeholder="Client name">
+          <button class="btn-settings-add" id="btnAddClientConfirm">Add</button>
+        </div>
+      </div>
+
+      <hr class="settings-divider">
+      <div class="settings-section">
+        <div class="settings-section-title">Danger Zone</div>
+        <button class="btn-danger" id="btnResetData">Reset all data</button>
+      </div>
+    </div>`;
+
+  document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
+
+  // Remove member / client
+  panel.querySelectorAll('.btn-remove-item').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const type = btn.dataset.type;
+      const i = +btn.dataset.i;
+      if(type === 'member'){
+        const name = db.members[i];
+        if(db.members.length === 1){ alert("Can't remove the last team member."); return; }
+        if(!confirm(`Remove ${name}? Their tests will also be deleted.`)) return;
+        db.tests = db.tests.filter(t=>t.member!==name);
+        db.members.splice(i,1);
+        if(activeMember === name) activeMember = db.members[0];
+      } else {
+        const name = db.clients[i];
+        if(db.clients.length === 1){ alert("Can't remove the last client."); return; }
+        if(!confirm(`Remove ${name}? Their tests will also be deleted.`)) return;
+        db.tests = db.tests.filter(t=>t.client!==name);
+        db.clients.splice(i,1);
+        if(activeClient === name) activeClient = db.clients[0];
+      }
+      saveDb(); renderSettings(); renderAll();
+    });
+  });
+
+  // Add member
+  const newMemberInput = document.getElementById('newMemberInput');
+  document.getElementById('btnAddMemberConfirm').addEventListener('click', ()=>{
+    const val = newMemberInput.value.trim();
+    if(!val) return;
+    if(db.members.includes(val)){ alert('Member already exists.'); return; }
+    db.members.push(val);
+    saveDb(); renderSettings(); renderAll();
+    newMemberInput.value = '';
+  });
+  newMemberInput.addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('btnAddMemberConfirm').click(); });
+
+  // Add client
+  const newClientInput = document.getElementById('newClientInput');
+  document.getElementById('btnAddClientConfirm').addEventListener('click', ()=>{
+    const val = newClientInput.value.trim();
+    if(!val) return;
+    if(db.clients.includes(val)){ alert('Client already exists.'); return; }
+    db.clients.push(val);
+    saveDb(); renderSettings(); renderAll();
+    newClientInput.value = '';
+  });
+  newClientInput.addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('btnAddClientConfirm').click(); });
+
+  // Reset
+  document.getElementById('btnResetData').addEventListener('click', ()=>{
+    if(confirm('Reset ALL data? This cannot be undone.')){ 
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  });
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+renderAll();
+
+})();
+</script>
+</body>
+</html>
